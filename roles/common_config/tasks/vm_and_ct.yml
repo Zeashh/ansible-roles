@@ -4,7 +4,7 @@
     update_cache: true
     package: "{{ common_config_vm_and_ct_mandatory_packages }}"
     lock_timeout: 180
-  register: apt_result
+  register: common_config_apt_result
   retries: 10
   delay: 30
-  until: apt_result is succeeded
+  until: common_config_apt_result is succeeded
