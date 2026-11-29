@@ -37,6 +37,21 @@
   notify: Restart SSH server
   when: inventory_hostname not in groups[common_config_pve_group] + groups[common_config_pbs_group]
 
+# ZFS pool usage Prometheus metrics
+
+- name: Configure ZFS metrics
+  when: zfs is true
+  block:
+    - ansible.builtin.copy:
+        src: "{{ common_config_file_zfs_pool_metrics_sh }}"
+        dest: /usr/local/bin/zfs_pool_metrics.sh
+        owner: root
+        group: root
+        mode: 0755
+    - ansible.builtin.cron:
+        name: "Populate ZFS pool usage metrics"
+        job: "/usr/local/bin/zfs_pool_metrics.sh"
+
 # Other
 
 - name: Edit /etc/hosts
