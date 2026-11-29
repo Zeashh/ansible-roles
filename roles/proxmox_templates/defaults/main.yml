@@ -1,6 +1,8 @@
 ---
 ## General info:
-# - If you need multiple templates, define a list of them and loop over it with include_role, the reason for this design decision is that it allows you to configure the VM/LXC before turning it into a template by filtering task files in include_role
+# - If you need multiple templates:
+#     - define a list of them and loop over it with include_role
+#     - the reason for this design decision is that it allows you to configure the VM/LXC before turning it into a template by filtering task files in include_role
 # - Template comes with firewall enabled (only SSH port open)
 
 proxmox_templates_vm_disk_tmp_dir: "/tmp"
@@ -8,10 +10,10 @@ proxmox_templates_vm_import_storage: "local"
 proxmox_templates_lxc_template_storage: "local"
 
 ## Define environment variables here or set them in the execution environment
-# PROXMOX_HOST: 
+# PROXMOX_HOST:
 # PROXMOX_PORT:
-# PROXMOX_USER: 
-# PROXMOX_TOKEN_ID: 
+# PROXMOX_USER:
+# PROXMOX_TOKEN_ID:
 # PROXMOX_TOKEN_SECRET
 
 ## Parameters
@@ -22,7 +24,8 @@ proxmox_templates_lxc_template_storage: "local"
 # name:
 #   - template name
 # ostype:
-#   - type of OS (only required for VMs), one from list: https://docs.ansible.com/projects/ansible/latest/collections/community/proxmox/proxmox_kvm_module.html#parameter-ostype
+#   - type of OS (only required for VMs), one from list
+#       (https://docs.ansible.com/projects/ansible/latest/collections/community/proxmox/proxmox_kvm_module.html#parameter-ostype)
 # storage:
 #   - storage where template will be placed
 # type:
@@ -32,7 +35,8 @@ proxmox_templates_lxc_template_storage: "local"
 #   - applies only to LXC
 # disk:
 #   - VM disks are downloaded from the provided URL and attached directly to the VM template as the primary boot disk
-#   - LXC templates (from which the boot volume is created) are downloaded from Proxmox's official repository (http://download.proxmox.com/images/system); the exact template name must be specified
+#   - LXC templates (from which the boot volume is created) are downloaded from Proxmox's official repository (http://download.proxmox.com/images/system)
+#       - the exact template name must be specified!
 # disk_format:
 #   - raw, qcow2, ...
 #   - dependent on target storage

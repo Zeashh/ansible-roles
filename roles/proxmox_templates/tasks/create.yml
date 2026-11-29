@@ -4,7 +4,7 @@
 
   block:
     - name: "Download cloud image into import storage (name: {{ proxmox_templates_template.name }}, node: {{ proxmox_templates_template.node }}, VM ID: {{ proxmox_templates_template.id
-        }})"
+        }})" # noqa: name[template]
       community.proxmox.proxmox_template:
         node: "{{ proxmox_templates_template.node }}"
         storage: "{{ proxmox_templates_vm_import_storage }}"
@@ -12,7 +12,7 @@
         url: "{{ proxmox_templates_template.disk }}"
         state: present
     - name: "Create VM (without disk) (name: {{ proxmox_templates_template.name }}, node: {{ proxmox_templates_template.node }}, VM ID: {{ proxmox_templates_template.id
-        }})"
+        }})" # noqa: name[template]
       community.proxmox.proxmox_kvm:
         vmid: "{{ proxmox_templates_template.id }}"
         node: "{{ proxmox_templates_template.node }}"
@@ -49,7 +49,7 @@
         sshkeys: "{{ proxmox_templates_template.sshkeys | join('\n') | default(omit)}}"
         tags: "{{ proxmox_templates_template.tags | default(omit) }}"
     - name: "Attach downloaded disk to VM (name: {{ proxmox_templates_template.name }}, node: {{ proxmox_templates_template.node }}, VM ID: {{ proxmox_templates_template.id
-        }})"
+        }})" # noqa: name[template]
       community.proxmox.proxmox_disk:
         vmid: "{{ proxmox_templates_template.id }}"
         disk: scsi0
@@ -60,7 +60,7 @@
         import_from: "{{ proxmox_templates_vm_import_storage }}:import/{{ proxmox_templates_template.disk | basename }}"
         format: "{{ proxmox_templates_template.disk_format }}"
         state: present
-    - name: "Resize VM disk (name: {{ proxmox_templates_template.name }}, node: {{ proxmox_templates_template.node }}, VM ID: {{ proxmox_templates_template.id }})"
+    - name: "Resize VM disk (name: {{ proxmox_templates_template.name }}, node: {{ proxmox_templates_template.node }}, VM ID: {{ proxmox_templates_template.id }})" # noqa: name[template]
       community.proxmox.proxmox_disk:
         vmid: "{{ proxmox_templates_template.id }}"
         disk: scsi0
