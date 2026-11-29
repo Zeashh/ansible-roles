@@ -26,7 +26,7 @@ pihole_conf_dns_upstreams:
 pihole_conf_dns_domain: lan
 pihole_conf_dns_hosts:
   - "10.0.0.100 website.domain.com"
-pihole_conf_dns_cnameRecords:
+pihole_conf_dns_cnameRecords: # noqa var-naming[pattern]
   - "www.website.domain.com,website.domain.com"
 pihole_conf_misc_dnsmasq_lines:
   - "address=/local.domain.com/10.0.0.10"
