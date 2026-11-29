@@ -6,6 +6,8 @@
 
 - name: Reset list of failed services
   ansible.builtin.command: systemctl reset-failed
+  changed_when: false
+
 - name: Restart SSH server
   ansible.builtin.service:
     name: sshd

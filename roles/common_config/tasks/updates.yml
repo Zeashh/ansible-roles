@@ -4,10 +4,10 @@
     update_cache: true
     package: "{{ common_config_mandatory_packages }}"
     lock_timeout: 180
-  register: apt_result
+  register: common_config_apt_result
   retries: 10
   delay: 30
-  until: apt_result is succeeded
+  until: common_config_apt_result is succeeded
 
 - name: Uninstall unwanted packages
   ansible.builtin.apt:
@@ -15,21 +15,23 @@
     state: absent
     purge: true
     lock_timeout: 180
-  register: apt_result
+  register: common_config_apt_result
   retries: 10
   delay: 30
-  until: apt_result is succeeded
+  until: common_config_apt_result is succeeded
 
 - name: Set up unattended-upgrades configuration
   ansible.builtin.copy:
     src: "{{ common_config_file_unattended_upgrades }}"
     dest: "/etc/apt/apt.conf.d/50unattended-upgrades"
+    owner: root
+    group: root
+    mode: "0644"
   notify: Restart unattended-upgrades.service
 
 - name: Install QEMU guest agent
   ansible.builtin.apt:
     package: qemu-guest-agent
-    state: latest
   notify:
     - Enable QEMU guest agent service
     - Start QEMU guest agent
@@ -46,7 +48,6 @@
         package:
           - corosync-qdevice
           - corosync-qnetd
-        state: latest
     - name: Enable and start qdevice
       ansible.builtin.service:
         name: corosync-qnetd

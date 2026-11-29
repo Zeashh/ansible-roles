@@ -3,9 +3,14 @@
   ansible.builtin.get_url:
     url: "{{ subscription_url }}"
     dest: "/root/fake-subscription.deb"
+    owner: root
+    group: root
+    mode: "0644"
 
 - name: Install fake subscription
-  ansible.builtin.command: dpkg -i "/root/fake-subscription.deb"
+  ansible.builtin.apt:
+    deb: /root/fake-subscription.deb
+
 - name: Prevent fake key from being checked against Proxmox servers
   ansible.builtin.lineinfile:
     path: "/etc/hosts"

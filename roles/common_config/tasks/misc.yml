@@ -27,6 +27,9 @@
   ansible.builtin.copy:
     src: "{{ common_config_file_sshd_config_proxmox }}"
     dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: "0644"
   notify: Restart SSH server
   when: inventory_hostname in groups[common_config_pve_group] + groups[common_config_pbs_group]
 
@@ -34,6 +37,9 @@
   ansible.builtin.copy:
     src: "{{ common_config_file_sshd_config_other }}"
     dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: "0644"
   notify: Restart SSH server
   when: inventory_hostname not in groups[common_config_pve_group] + groups[common_config_pbs_group]
 
@@ -48,7 +54,7 @@
         dest: /usr/local/bin/zfs_pool_metrics.sh
         owner: root
         group: root
-        mode: 0755
+        mode: "0755"
     - name: Set up metric gathering cron job
       ansible.builtin.cron:
         name: "Populate ZFS pool usage metrics"

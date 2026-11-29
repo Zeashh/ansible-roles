@@ -7,11 +7,17 @@
       ansible.builtin.copy:
         src: "{{ common_config_file_bashrc }}"
         dest: "/home/{{ common_config_system_user }}/.bashrc"
+        owner: "{{ common_config_system_user }}"
+        group: "{{ common_config_system_user }}"
+        mode: "0640"
       no_log: true
     - name: Edit bash_logout file
       ansible.builtin.copy:
         src: "{{ common_config_file_bash_logout }}"
         dest: "/home/{{ common_config_system_user }}/.bash_logout"
+        owner: "{{ common_config_system_user }}"
+        group: "{{ common_config_system_user }}"
+        mode: "0640"
       no_log: true
     - name: Remove login banner
       ansible.builtin.file:
@@ -21,6 +27,7 @@
         modification_time: preserve
         owner: "{{ common_config_system_user }}"
         group: "{{ common_config_system_user }}"
+        mode: "0640"
       no_log: true
 - name: Configure root user
   block:
@@ -28,11 +35,17 @@
       ansible.builtin.copy:
         src: "{{ common_config_file_bashrc }}"
         dest: "/root/.bashrc"
+        owner: root
+        group: root
+        mode: "0640"
       no_log: true
     - name: Edit bash_logout file
       ansible.builtin.copy:
         src: "{{ common_config_file_bash_logout }}"
         dest: "/root/.bash_logout"
+        owner: root
+        group: root
+        mode: "0640"
       no_log: true
     - name: Remove login banner
       ansible.builtin.file:
@@ -40,6 +53,9 @@
         state: touch
         access_time: preserve
         modification_time: preserve
+        owner: root
+        group: root
+        mode: "0640"
       no_log: true
 
 - name: Add management authorized keys

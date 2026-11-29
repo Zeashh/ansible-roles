@@ -9,6 +9,7 @@
         state: directory
         owner: "{{ common_config_system_user }}"
         group: "{{ common_config_system_user }}"
+        mode: "0700"
       no_log: true
 
     - name: Update config
@@ -17,6 +18,7 @@
         dest: "/home/{{ common_config_system_user }}/.config/htop/htoprc"
         owner: "{{ common_config_system_user }}"
         group: "{{ common_config_system_user }}"
+        mode: "0600"
       no_log: true
 - name: Configure HTOP for root user
   block:
@@ -24,7 +26,13 @@
       ansible.builtin.file:
         path: /root/.config/htop
         state: directory
+        owner: root
+        group: root
+        mode: "0700"
     - name: Update config
       ansible.builtin.copy:
         src: "{{ common_config_file_htoprc }}"
         dest: /root/.config/htop/htoprc
+        owner: root
+        group: root
+        mode: "0600"
