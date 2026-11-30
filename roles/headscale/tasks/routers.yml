@@ -21,14 +21,17 @@
 
 - name: Get Tailscale status
   ansible.builtin.command: tailscale status --json
-  register: ts_status
+  register: headscale_ts_status
   changed_when: false
   failed_when: false
   check_mode: false
 
 - name: Determine if node is already logged in
   ansible.builtin.set_fact:
-    ts_running: "{{ ts_status.rc | default(1) == 0 and (ts_status.stdout | default('{}', true) | from_json).BackendState | default('') == 'Running' }}"
+    headscale_ts_running: >-
+      {{ headscale_ts_status.rc | default(1) == 0
+        and (headscale_ts_status.stdout | default('{}', true) | from_json)
+              .BackendState | default('') == 'Running' }}
 
 - name: Enable IP forwarding
   ansible.posix.sysctl:
@@ -44,18 +47,20 @@
 - name: Create tagged pre-auth key
   ansible.builtin.command: >
     headscale preauthkeys create --tags {{ headscale_router_tag }} --expiration 1h -o json
+  changed_when: true
   delegate_to: "{{ groups[headscale_headscale_group][0] }}"
-  register: hs_key_raw
-  when: not ts_running
+  register: headscale_key_raw
+  when: not headscale_ts_running
   no_log: true
 
 - name: Join tailnet and advertise routes
   ansible.builtin.command: >
     tailscale up
     --login-server https://{{ headscale_domain }}
-    --authkey {{ (hs_key_raw.stdout | from_json).key }}
+    --authkey {{ (headscale_key_raw.stdout | from_json).key }}
     --hostname {{ inventory_hostname_short }}
     --advertise-routes {{ headscale_routes | join(',') }}
+  changed_when: true
   when: not ts_running
   no_log: true
 
@@ -68,20 +73,20 @@
 - name: List Headscale nodes
   ansible.builtin.command: headscale nodes list -o json
   delegate_to: "{{ groups[headscale_headscale_group][0] }}"
-  register: hs_nodes
+  register: headscale_nodes
   changed_when: false
 
 - name: Get node ID
   ansible.builtin.set_fact:
-    hs_node_id: >-
-      {{ hs_nodes.stdout | from_json
+    headscale_node_id: >-
+      {{ headscale_nodes.stdout | from_json
          | selectattr('name', 'equalto', inventory_hostname_short)
          | map(attribute='id') | first }}
 
 - name: Approve routes
   ansible.builtin.command: >
     headscale nodes approve-routes
-    --identifier {{ hs_node_id }}
+    --identifier {{ headscale_node_id }}
     --routes {{ headscale_routes | join(',') }}
   changed_when: false
   delegate_to: "{{ groups[headscale_headscale_group][0] }}"

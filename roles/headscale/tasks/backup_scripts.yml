@@ -16,7 +16,7 @@
     group: "root"
   delegate_to: "{{ groups[headscale_headscale_group][0] }}"
 
-- name: "Allow {{ headscale_ssh_remote_user }} on Headscale host to run the script with sudo without password"
+- name: "Allow user on Headscale host to run the script with sudo without password"
   community.general.sudoers:
     name: allow-backup-preparation
     state: present

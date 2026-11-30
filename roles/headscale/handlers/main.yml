@@ -1,4 +1,11 @@
 ---
+- name: Update snap core
+  ansible.builtin.shell: |
+    snap install core
+    snap refresh core
+  changed_when: true
+  failed_when: false
+
 - name: Restart Headscale
   ansible.builtin.systemd_service:
     name: headscale

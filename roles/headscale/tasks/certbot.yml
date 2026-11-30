@@ -2,7 +2,7 @@
 - name: Install snap
   ansible.builtin.apt:
     name: snapd
-  register: snapd_install
+    notify: Update snap core
 
 - name: Enable classic snap support
   ansible.builtin.file:
@@ -11,13 +11,8 @@
     state: link
   when: ansible_facts.os_family != "Debian"
 
-- name: Update snap after install
-  ansible.builtin.shell: |
-    snap install core
-    snap refresh core
-  changed_when: true
-  failed_when: false
-  when: snapd_install is changed
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Install certbot with Snap
   community.general.snap:
@@ -27,8 +22,8 @@
 
 - name: Necessary patch for plugin
   ansible.builtin.command: /usr/bin/snap set certbot trust-plugin-with-root=ok
-  register: r
-  until: r.rc == 0
+  register: headscale_result
+  until: headscale_result.rc == 0
   retries: 10
   delay: 3
   changed_when: false
