@@ -1,7 +1,6 @@
 ---
 - name: Configure system user
   when: inventory_hostname not in groups[common_config_pve_group] + groups[common_config_pbs_group]
-
   block:
     - name: Edit user bashrc config
       ansible.builtin.copy:
@@ -29,6 +28,7 @@
         group: "{{ common_config_system_user }}"
         mode: "0640"
       no_log: true
+      
 - name: Configure root user
   block:
     - name: Edit bashrc config

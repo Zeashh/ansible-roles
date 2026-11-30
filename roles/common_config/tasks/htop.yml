@@ -1,7 +1,6 @@
 ---
 - name: Configure HTOP for common_config_system user
   when: inventory_hostname not in groups['pve_nodes'] + groups['pbs_nodes']
-
   block:
     - name: Create config directory
       ansible.builtin.file:
@@ -20,6 +19,7 @@
         group: "{{ common_config_system_user }}"
         mode: "0600"
       no_log: true
+
 - name: Configure HTOP for root user
   block:
     - name: Create config directory

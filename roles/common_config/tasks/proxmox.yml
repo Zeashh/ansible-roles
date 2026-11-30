@@ -1,7 +1,6 @@
 ---
 - name: Modify PBS repositories
   when: inventory_hostname in groups[common_config_pbs_group]
-
   block:
     - name: Remove enterprise PBS repository
       ansible.builtin.deb822_repository:
@@ -16,9 +15,9 @@
         components:
           - pbs-no-subscription
         signed_by: /usr/share/keyrings/proxmox-archive-keyring.gpg
+
 - name: Modify PVE repositories
   when: inventory_hostname in groups[common_config_pve_group]
-
   block:
     - name: Remove enterprise PVE repository
       ansible.builtin.deb822_repository:
@@ -37,6 +36,7 @@
         components:
           - pve-no-subscription
         signed_by: /usr/share/keyrings/proxmox-archive-keyring.gpg
+
 - name: Gather package facts
   ansible.builtin.package_facts:
     manager: auto
