@@ -1,10 +1,16 @@
 ---
+- name: Download the K3s installation script
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /tmp/k3s-install.sh
+    mode: "0755"
+
 - name: Run the installation script to add a node to the cluster
-  ansible.builtin.shell: >-
-    sudo curl -sfL https://get.k3s.io |
-    K3S_URL={{ k3s_install_endpoint_scheme }}://{{ k3s_install_endpoint_domain }}:{{ k3s_install_endpoint_port }}
-    INSTALL_K3S_VERSION={{ k3s_install_version }}
-    K3S_TOKEN={{ k3s_install_token }}
-    sh -
-  args:
-    executable: /usr/bin/bash
+  ansible.builtin.command:
+    argv:
+      - /tmp/k3s-install.sh
+  environment:
+    K3S_URL: "{{ k3s_install_endpoint_scheme }}://{{ k3s_install_endpoint_domain }}:{{ k3s_install_endpoint_port }}"
+    K3S_TOKEN: "{{ k3s_install_token }}"
+    INSTALL_K3S_VERSION: "{{ k3s_install_version }}"
+  no_log: true
