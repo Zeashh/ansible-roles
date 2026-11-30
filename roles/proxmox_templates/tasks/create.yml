@@ -41,7 +41,7 @@
         ipconfig:
           ipconfig0: >-
             ip={{ proxmox_templates_template.ip }}{{
-              (',gw=' ~ proxmox_templates_template.gateway) if proxmox_templates_template.gateway is defined else ''
+              (',gw=' ~ proxmox_templates_template.gateway) if proxmox_templates_template.gateway | default('') | length > 0 else ''
             }}
         nameservers: "{{ proxmox_templates_template.nameservers | default(omit) }}"
         searchdomains: "{{ proxmox_templates_template.searchdomains | default(omit) }}"
@@ -110,10 +110,13 @@
             acl: "1"
         netif:
           net0: >-
-            name=eth0,bridge={{ proxmox_templates_template.network_bridge }},
-            ip={{ proxmox_templates_template.ip }}{{
-                (',gw=' ~ proxmox_templates_template.gateway) if proxmox_templates_template.gateway is defined else ''
-            }}
+            {{
+              (['name=eth0',
+              'bridge=' ~ proxmox_templates_template.network_bridge,
+              'ip=' ~ proxmox_templates_template.ip]
+                + (['gw=' ~ proxmox_templates_template.gateway]
+                  if proxmox_templates_template.gateway | default('') | length > 0 else []))
+             | join(',') }}
         timezone: host
         unprivileged: "{{ proxmox_templates_template.unprivileged }}"
         features:
