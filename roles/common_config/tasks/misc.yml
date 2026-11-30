@@ -46,7 +46,7 @@
 # ZFS pool usage Prometheus metrics
 
 - name: Configure ZFS metrics
-  when: zfs is true
+  when: zfs is defined and zfs is true
   block:
     - name: Set up metric gathering script
       ansible.builtin.copy:
