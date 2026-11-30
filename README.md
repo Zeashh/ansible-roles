@@ -13,6 +13,7 @@ There are many assumptions I've made about the infrastructure while wiring these
 - [Proxmox VE](https://www.proxmox.com/en/products/proxmox-virtual-environment/overview) with VMs and LXCs, [PBS](https://www.proxmox.com/en/products/proxmox-backup-server/overview) for backups, a cloud instance for [Headscale](https://github.com/juanfont/headscale), and nothing else
 - A **pair** of 'edge' hosts, which serve DNS, DHCP, HAProxy, and much more... (check out [ansible-playbooks](https://github.com/Zeashh/ansible-playbooks))
 - A public Headscale cloud instance
+
 ...and much more
 
 Thus, if you decide to use them, you'll have to accept architectural decisions I've made for myself, or fork them and adjust to your will.
