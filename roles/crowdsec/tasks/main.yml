@@ -56,7 +56,7 @@
 - name: Read CrowdSec SPOA bouncer config
   ansible.builtin.slurp:
     src: /etc/crowdsec/bouncers/crowdsec-spoa-bouncer.yaml
-  register: spoa_bouncer_cfg
+  register: crowdsec_spoa_bouncer_cfg
   tags:
     - crowdsec
 
@@ -64,14 +64,14 @@
   ansible.builtin.copy:
     dest: /etc/crowdsec/bouncers/crowdsec-spoa-bouncer.yaml
     content: >-
-      {{ spoa_bouncer_cfg.content | b64decode | from_yaml
-         | combine(spoa_bouncer_overrides)
+      {{ crowdsec_spoa_bouncer_cfg.content | b64decode | from_yaml
+         | combine(crowdsec_spoa_bouncer_overrides)
          | to_nice_yaml(indent=2) }}
     group: crowdsec-spoa
     mode: "0640"
     backup: true
   vars:
-    spoa_bouncer_overrides:
+    crowdsec_spoa_bouncer_overrides:
       appsec_url: "http://127.0.0.1:7422"
       appsec_timeout: "200ms"
       hosts:
@@ -83,6 +83,7 @@
             signing_key: "{{ crowdsec_captcha_signing_key }}"
           appsec:
             always_send: false
+
   no_log: true
   notify: Restart crowdsec-spoa-bouncer
   tags:
