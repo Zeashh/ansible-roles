@@ -39,8 +39,10 @@
         ciuser: "{{ proxmox_templates_template.user }}"
         cipassword: "{{ proxmox_templates_template.user_password }}"
         ipconfig:
-          ipconfig0: "ip={{ proxmox_templates_template.ip }}{{ (',gw=' ~ proxmox_templates_template.gateway) if proxmox_templates_template.gateway is defined else
-            '' }}"
+          ipconfig0: >-
+            ip={{ proxmox_templates_template.ip }}{{
+              (',gw=' ~ proxmox_templates_template.gateway) if proxmox_templates_template.gateway is defined else ''
+            }}
         nameservers: "{{ proxmox_templates_template.nameservers | default(omit) }}"
         searchdomains: "{{ proxmox_templates_template.searchdomains | default(omit) }}"
         sshkeys: "{{ proxmox_templates_template.sshkeys | join('\n') | default(omit)}}"
@@ -107,8 +109,11 @@
           options:
             acl: "1"
         netif:
-          net0: "name=eth0,bridge={{ proxmox_templates_template.network_bridge }},ip={{ proxmox_templates_template.ip }}{{ (',gw=' ~ proxmox_templates_template.gateway)
-            if proxmox_templates_template.gateway is defined else '' }}"
+          net0: >-
+            name=eth0,bridge={{ proxmox_templates_template.network_bridge }},
+            ip={{ proxmox_templates_template.ip }}{{
+                (',gw=' ~ proxmox_templates_template.gateway) if proxmox_templates_template.gateway is defined else ''
+            }}
         timezone: host
         unprivileged: "{{ proxmox_templates_template.unprivileged }}"
         features:
@@ -122,11 +127,13 @@
       ansible.builtin.command: >
         pct exec {{ proxmox_templates_template.id }} --
         useradd -m -s /usr/bin/bash {{ proxmox_templates_template.user }}
+      changed_when: true
       delegate_to: "{{ proxmox_templates_template.node }}"
     - name: "Set user password | VM ID: {{ proxmox_templates_template.id }})"
       ansible.builtin.command:
         cmd: "pct exec {{ proxmox_templates_template.id }} -- chpasswd"
         stdin: "{{ proxmox_templates_template.user }}:{{ proxmox_templates_template.user_password }}"
+      changed_when: true
       delegate_to: "{{ proxmox_templates_template.node }}"
       no_log: true
     - name: "Add local user to sudoers | VM ID: {{ proxmox_templates_template.id }})"
@@ -135,6 +142,7 @@
         'apt update &&
         apt install -y sudo &&
         usermod -aG sudo {{ proxmox_templates_template.user }}'
+      changed_when: true
       delegate_to: "{{ proxmox_templates_template.node }}"
     - name: "Add SSH keys to local user | VM ID: {{ proxmox_templates_template.id }})"
       ansible.builtin.command:
@@ -146,6 +154,7 @@
           chmod 700 /home/{{ proxmox_templates_template.user }}/.ssh &&
           chmod 600 /home/{{ proxmox_templates_template.user }}/.ssh/authorized_keys'
         stdin: "{{ proxmox_templates_template.sshkeys | join('\n') }}"
+      changed_when: true
       delegate_to: "{{ proxmox_templates_template.node }}"
 
 - name: "Allow SSH on VM/LXC | VM ID: {{ proxmox_templates_template.id }})"

@@ -1,17 +1,15 @@
 ---
-- name: "Delete existing template (name: {{ proxmox_templates_template.name }}, node: {{ proxmox_templates_template.node }}, VM ID: {{ proxmox_templates_template.id
-    }})"
+- name: "Delete existing template | VM ID: {{ proxmox_templates_template.id }})"
   ansible.builtin.import_tasks: delete.yml
   tags:
     - proxmox_templates_delete
 
-- name: "Create new VM/LXC (name: {{ proxmox_templates_template.name }}, node: {{ proxmox_templates_template.node }}, VM ID: {{ proxmox_templates_template.id }})"
+- name: "Create new VM/LXC | VM ID: {{ proxmox_templates_template.id }})"
   ansible.builtin.import_tasks: create.yml
   tags:
     - proxmox_templates_create
 
-- name: "Turn VM/LXC into template (name: {{ proxmox_templates_template.name }}, node: {{ proxmox_templates_template.node }}, VM ID: {{ proxmox_templates_template.id
-    }})"
+- name: "Turn VM/LXC into template | VM ID: {{ proxmox_templates_template.id }})"
   ansible.builtin.import_tasks: template.yml
   tags:
     - proxmox_templates_template
