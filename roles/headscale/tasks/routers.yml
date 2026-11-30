@@ -61,13 +61,13 @@
     --hostname {{ inventory_hostname_short }}
     --advertise-routes {{ headscale_routes | join(',') }}
   changed_when: true
-  when: not ts_running
+  when: not headscale_ts_running
   no_log: true
 
 - name: Update advertised routes on existing node
   ansible.builtin.command: >
     tailscale set --advertise-routes {{ headscale_routes | join(',') }}
-  when: ts_running
+  when: headscale_ts_running
   changed_when: false
 
 - name: List Headscale nodes
