@@ -16,7 +16,7 @@ pihole_verbose: 1
 # FTL configuration - add any configuration settings you want.
 # pihole_conf_* settings will be converted to environment variables FTLCONF_*
 
-pihole_conf_dns_listeningMode: all
+pihole_conf_dns_listeningMode: all # noqa var-naming[pattern]
 # pihole_conf_webserver_api_pwhash: ""
 # pihole_conf_webserver_api_app_pwhash: ""
 pihole_conf_webserver_threads: 50
@@ -30,8 +30,8 @@ pihole_conf_dns_cnameRecords: # noqa var-naming[pattern]
   - "www.website.domain.com,website.domain.com"
 pihole_conf_misc_dnsmasq_lines:
   - "address=/local.domain.com/10.0.0.10"
-pihole_conf_dns_rateLimit_count: 2500
-pihole_conf_dns_rateLimit_interval: 10
+pihole_conf_dns_rateLimit_count: 2500 # noqa var-naming[pattern]
+pihole_conf_dns_rateLimit_interval: 10 # noqa var-naming[pattern]
 
 # Blocklists
 
