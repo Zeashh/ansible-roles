@@ -6,11 +6,12 @@
     mode: "0755"
 
 - name: Run the installation script to add a node to the cluster
-  ansible.builtin.command:
-    argv:
-      - /tmp/k3s-install.sh
   environment:
     K3S_URL: "{{ k3s_install_endpoint_scheme }}://{{ k3s_install_endpoint_domain }}:{{ k3s_install_endpoint_port }}"
     K3S_TOKEN: "{{ k3s_install_token }}"
     INSTALL_K3S_VERSION: "{{ k3s_install_version }}"
+  ansible.builtin.command:
+    argv:
+      - /tmp/k3s-install.sh
+  changed_when: true
   no_log: true

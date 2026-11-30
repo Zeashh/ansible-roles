@@ -36,7 +36,7 @@
         paths: /var/lib/rancher/k3s/agent/images
         patterns: "k3s-airgap-images-*"
       register: k3s_install_airgap_tarballs
-    
+
     - name: Remove old airgap tarballs
       ansible.builtin.file:
         path: "{{ item.path }}"

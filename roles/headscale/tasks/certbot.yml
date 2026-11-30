@@ -2,7 +2,7 @@
 - name: Install snap
   ansible.builtin.apt:
     name: snapd
-    notify: Update snap core
+  notify: Update snap core
 
 - name: Enable classic snap support
   ansible.builtin.file:

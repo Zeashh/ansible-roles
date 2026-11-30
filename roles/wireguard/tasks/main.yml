@@ -3,7 +3,7 @@
   community.crypto.openssh_keypair:
     path: "{{ wireguard_ssh_key_path }}"
     type: ed25519
-  delegate_to: "{{ ( groups[wireguard_group] | sort )[0] }}"
+  delegate_to: "{{ (groups[wireguard_group] | sort)[0] }}"
   run_once: true
   tags:
     - wireguard
@@ -11,8 +11,8 @@
 - name: Read public key
   ansible.builtin.slurp:
     src: "{{ wireguard_ssh_key_path }}.pub"
-  register: pubkey
-  delegate_to: "{{ ( groups[wireguard_group] | sort )[0] }}"
+  register: wireguard_pubkey
+  delegate_to: "{{ (groups[wireguard_group] | sort)[0] }}"
   run_once: true
   tags:
     - wireguard
@@ -20,9 +20,9 @@
 - name: Add key to target's authorized_keys
   ansible.posix.authorized_key:
     user: root
-    key: "{{ pubkey.content | b64decode }}"
+    key: "{{ wireguard_pubkey.content | b64decode }}"
     path: "{{ wireguard_authorized_keys_file }}"
-  delegate_to: "{{ ( groups[wireguard_group] | sort )[1] }}"
+  delegate_to: "{{ (groups[wireguard_group] | sort)[1] }}"
   run_once: true
   tags:
     - wireguard
@@ -34,7 +34,7 @@
     mode: "0644"
     validate: sshd -t -f %s
   notify: Restart sshd
-  delegate_to: "{{ ( groups[wireguard_group] | sort )[1] }}"
+  delegate_to: "{{ (groups[wireguard_group] | sort)[1] }}"
   run_once: true
   tags:
     - wireguard
@@ -48,7 +48,7 @@
   ansible.builtin.slurp:
     src: /etc/ssh/ssh_host_ed25519_key.pub
   register: wireguard_target_hostkey
-  delegate_to: "{{ ( groups[wireguard_group] | sort )[1] }}"
+  delegate_to: "{{ (groups[wireguard_group] | sort)[1] }}"
   run_once: true
   tags:
     - wireguard
@@ -57,9 +57,10 @@
   ansible.builtin.known_hosts:
     path: /root/.ssh/known_hosts
     name: "{{ hostvars[(groups[wireguard_group] | sort)[1]]['ansible_host'] | default((groups[wireguard_group] | sort)[1]) }}"
-    key: "{{ hostvars[(groups[wireguard_group] | sort)[1]]['ansible_host'] | default((groups[wireguard_group] | sort)[1]) }} {{ (wireguard_target_hostkey.content
-      | b64decode).split()[0:2] | join(' ') }}"
-  delegate_to: "{{ ( groups[wireguard_group] | sort )[0] }}"
+    key: "{{
+      hostvars[(groups[wireguard_group] | sort)[1]]['ansible_host'] | default((groups[wireguard_group] | sort)[1])
+    }} {{ (wireguard_target_hostkey.content | b64decode).split()[0:2] | join(' ') }}"
+  delegate_to: "{{ (groups[wireguard_group] | sort)[0] }}"
   run_once: true
   tags:
     - wireguard
@@ -79,10 +80,10 @@
     update_cache: true
     package: rsync
     lock_timeout: 180
-  register: apt_result
+  register: wireguard_apt_result
   retries: 10
   delay: 30
-  until: apt_result is succeeded
+  until: wireguard_apt_result is succeeded
   tags:
     - wireguard
 
@@ -95,7 +96,7 @@
     group: root
     mode: "0755"
   notify: Sync Wireguard configs
-  delegate_to: "{{ ( groups[wireguard_group] | sort )[0] }}"
+  delegate_to: "{{ (groups[wireguard_group] | sort)[0] }}"
   run_once: true
   tags:
     - wireguard
@@ -117,7 +118,7 @@
     minute: "0"
     hour: "3"
     job: "{{ wireguard_project_path }}/sync.sh"
-  delegate_to: "{{ ( groups[wireguard_group] | sort )[0] }}"
+  delegate_to: "{{ (groups[wireguard_group] | sort)[0] }}"
   run_once: true
   tags:
     - wireguard

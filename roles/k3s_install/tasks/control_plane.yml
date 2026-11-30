@@ -35,6 +35,7 @@
         if k3s_install_cluster_init_runtime | bool else
         ['--server', k3s_install_endpoint_scheme ~ '://' ~ k3s_install_endpoint_domain ~ ':' ~ k3s_install_endpoint_port | string]
       }}
+  changed_when: true
   no_log: true
 
 - name: Wait for installation

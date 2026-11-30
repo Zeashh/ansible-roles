@@ -15,7 +15,9 @@ license:
   - Apache-2.0
 license_file: "LICENSE"
 
-tags: []
+tags:
+  - linux
+  - infrastructure
 
 dependencies:
   "community.general": ">=13.3.0"
