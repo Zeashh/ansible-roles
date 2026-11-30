@@ -1,4 +1,32 @@
 ---
+- name: Upload new DHCP config
+  block:
+    - name: Upload isc_dhcp config (temporary location)
+      ansible.builtin.template:
+        src: "{{ isc_dhcp_template_dhcpd_conf }}"
+        dest: /etc/dhcp/dhcpd.conf.tmp
+        mode: "0644"
+        owner: root
+        group: root
+        lstrip_blocks: true
+    - name: Validate isc_dhcp config
+      ansible.builtin.command: "/sbin/dhcpd -t -cf /etc/dhcp/dhcpd.conf.tmp"
+      changed_when: false
+    - name: Write new config
+      ansible.builtin.copy:
+        remote_src: true
+        src: /etc/dhcp/dhcpd.conf.tmp
+        dest: /etc/dhcp/dhcpd.conf
+        mode: "0644"
+        owner: root
+        group: root
+        backup: true
+      notify: Restart isc-dhcp-server.service
+    - name: Remove tmp file
+      ansible.builtin.file:
+        path: /etc/dhcp/dhcpd.conf.tmp
+        state: absent
+
 - name: Restart isc-dhcp-server.service
   ansible.builtin.service:
     name: isc-dhcp-server
