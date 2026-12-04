@@ -1,6 +1,11 @@
 name: local/ansible-managed-whitelist
-description: "Ignore Immich noise"
+description: "Ignore false positives on Nextcloud, Immich"
 whitelist:
-  reason: "Immich noise"
+  reason: "False positives"
+  cidr:
+    - "{{ crowdsec_local_cidr }}"
   expression:
-    - evt.Meta.service == 'http' && evt.Meta.http_path matches '^/api/assets/[^/]+/thumbnail'
+    # Nextcloud search
+    - evt.Meta.http_path startsWith '/ocs/v2.php/search/providers/'
+    # Immich noise
+    - evt.Meta.http_path matches '^/api/assets/[^/]+/thumbnail'

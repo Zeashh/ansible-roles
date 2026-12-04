@@ -18,6 +18,9 @@ crowdsec_collections:
   # For whitelists
   - crowdsecurity/nextcloud
 
+# Never flag this CIDR
+crowdsec_local_cidr: "10.0.0.0/24"
+
 ## Secrets
 # crowdsec_turnstile_site_key:
 # crowdsec_turnstile_secret_key:
