@@ -14,6 +14,18 @@
     signed_by: https://pks.haproxy.com/linux/community/RPM-GPG-KEY-HAProxy
     state: present
 
+- name: Allow unattended-upgrades from the HAProxy repository
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/51unattended-upgrades-haproxy
+    content: |
+      // Matches by repository host; adds to the existing Origins-Pattern list
+      Unattended-Upgrade::Origins-Pattern {
+          "site=www.haproxy.com";
+      };
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Install haproxy-awslc
   ansible.builtin.apt:
     name: haproxy-awslc
