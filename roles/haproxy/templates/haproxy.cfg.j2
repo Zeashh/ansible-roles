@@ -8,6 +8,8 @@ global
   # CORS support
   lua-load /etc/haproxy/lib/cors.lua
   tune.bufsize 65536
+  # PQC support
+  ssl-default-bind-curves   X25519MLKEM768:SecP256r1MLKEM768:X25519:P-384:P-256
 
 #---------------------------------------------------------------------
 # Common defaults that all the 'listen', 'backend' and 'frontend'

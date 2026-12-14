@@ -1,0 +1,135 @@
+---
+- name: Install python3-debian (needed by deb822_repository)
+  ansible.builtin.apt:
+    name: python3-debian
+    state: present
+
+- name: Add HAProxy Performance Packages repository
+  ansible.builtin.deb822_repository:
+    name: haproxy
+    types: deb
+    uris: https://www.haproxy.com/download/haproxy/performance/debian/ha35
+    suites: trixie
+    components: main
+    signed_by: https://pks.haproxy.com/linux/community/RPM-GPG-KEY-HAProxy
+    state: present
+
+- name: Install haproxy-awslc
+  ansible.builtin.apt:
+    name: haproxy-awslc
+    state: present
+    update_cache: true
+
+- name: Create HAProxy config directory
+  ansible.builtin.file:
+    path: /etc/haproxy
+    state: directory
+    mode: "0770"
+    owner: root
+    group: root
+
+- name: Create certificate directory
+  ansible.builtin.file:
+    path: /etc/haproxy/certificates
+    state: directory
+    mode: "0770"
+    owner: root
+    group: root
+
+- name: Create library directory
+  ansible.builtin.file:
+    path: /etc/haproxy/lib
+    state: directory
+    mode: "0770"
+    owner: root
+    group: root
+
+- name: Write HAProxy socket helper script
+  ansible.builtin.template:
+    src: "{{ haproxy_template_socket_helper_script }}"
+    dest: "{{ haproxy_socket_helper_script_path }}"
+    mode: "0755"
+    owner: root
+    group: root
+
+- name: Write certificate helper script
+  ansible.builtin.template:
+    src: "{{ haproxy_template_certbot_helper }}"
+    dest: "{{ haproxy_certbot_script_path }}"
+    mode: "0755"
+    owner: root
+    group: root
+
+- name: Issue all defined certificates
+  ansible.builtin.command: "{{ haproxy_certbot_script_path }} {{ item.cn }} {{ item.valid_for | map('quote') | join(' ') }}"
+  changed_when: false
+  loop: "{{ haproxy_certificates }}"
+
+- name: Create hooks directory
+  ansible.builtin.file:
+    path: /etc/letsencrypt/renewal-hooks/post
+    mode: "0755"
+    owner: root
+    group: root
+    state: directory
+
+- name: Upload certificate copy script
+  ansible.builtin.copy:
+    src: "{{ haproxy_file_copy_certs }}"
+    dest: /etc/letsencrypt/renewal-hooks/post/copy-certs.sh
+    mode: "0755"
+    owner: root
+    group: root
+
+- name: Upload Lua CORS library
+  ansible.builtin.copy:
+    src: "{{ haproxy_file_cors }}"
+    dest: /etc/haproxy/lib/cors.lua
+    mode: "0660"
+    owner: root
+    group: root
+
+- name: Upload error pages
+  ansible.builtin.copy:
+    src: "{{ haproxy_file_error_pages }}"
+    dest: /etc/haproxy/
+    mode: "0660"
+    owner: root
+    group: root
+
+- name: Upload certificate list
+  ansible.builtin.template:
+    src: "{{ haproxy_template_certificate_list }}"
+    dest: /etc/haproxy/certificate-list.txt
+    mode: "0660"
+    owner: root
+    group: root
+
+- name: Upload Crowdsec HAProxy-side config
+  ansible.builtin.template:
+    src: "{{ haproxy_template_crowdsec_cfg }}"
+    dest: /etc/haproxy/crowdsec.cfg
+    mode: "0660"
+    owner: root
+    group: root
+    lstrip_blocks: true
+  notify: Reload HAProxy
+
+- name: Upload HAProxy config
+  ansible.builtin.template:
+    src: "{{ haproxy_template_haproxy_cfg }}"
+    dest: /etc/haproxy/haproxy.cfg
+    mode: "0660"
+    owner: root
+    group: root
+    lstrip_blocks: true
+    # Also validates Crowdsec config
+    validate: /usr/sbin/haproxy -c -f %s
+    backup: true
+  notify: Reload HAProxy
+
+- name: Start and enable HAProxy
+  ansible.builtin.service:
+    name: haproxy
+    enabled: true
+    state: started

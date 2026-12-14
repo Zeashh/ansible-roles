@@ -1,0 +1,51 @@
+---
+- name: Install snap
+  ansible.builtin.apt:
+    name: snapd
+  notify: Update snap core
+
+- name: Enable classic snap support
+  ansible.builtin.file:
+    src: /var/lib/snapd/snap
+    dest: /snap
+    state: link
+  when: ansible_facts.os_family != "Debian"
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Install certbot with Snap
+  community.general.snap:
+    name:
+      - certbot
+    classic: true
+
+- name: Necessary patch for plugin
+  ansible.builtin.command: /usr/bin/snap set certbot trust-plugin-with-root=ok
+  register: haproxy_result
+  until: haproxy_result.rc == 0
+  retries: 10
+  delay: 3
+  changed_when: false
+
+- name: Install certbot Cloudflare plugin with Snap
+  community.general.snap:
+    name:
+      - certbot-dns-cloudflare
+    classic: true
+
+- name: Create secrets directory
+  ansible.builtin.file:
+    path: "{{ haproxy_secrets_path }}"
+    state: directory
+    mode: "0700"
+    owner: root
+    group: root
+
+- name: Write Cloudflare secret
+  ansible.builtin.template:
+    src: "{{ haproxy_template_cloudflare_ini }}"
+    dest: "{{ haproxy_secrets_path }}/cloudflare.ini"
+    mode: "0700"
+    owner: root
+    group: root
