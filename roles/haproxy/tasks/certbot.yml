@@ -20,6 +20,12 @@
       - certbot
     classic: true
 
+- name: Symlink certbot into /usr/bin
+  ansible.builtin.file:
+    src: /snap/bin/certbot
+    dest: /usr/bin/certbot
+    state: link
+
 - name: Necessary patch for plugin
   ansible.builtin.command: /usr/bin/snap set certbot trust-plugin-with-root=ok
   register: haproxy_result
