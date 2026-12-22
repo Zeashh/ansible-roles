@@ -11,7 +11,7 @@
     K3S_TOKEN: "{{ k3s_install_token }}"
     INSTALL_K3S_VERSION: "{{ k3s_install_version }}"
   ansible.builtin.command:
-    argv:
-      - /tmp/k3s-install.sh
+    argv: "{{ ['/tmp/k3s-install.sh', 'agent']
+      + (k3s_install_kubelet_args | map('regex_replace', '^', '--kubelet-arg=') | list) }}"
   changed_when: true
   no_log: true
