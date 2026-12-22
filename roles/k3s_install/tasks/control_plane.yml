@@ -4,7 +4,6 @@
     url: https://get.k3s.io
     dest: /tmp/k3s-install.sh
     mode: "0755"
-  when: k3s_install_cluster_init_runtime | bool
 
 - name: Run the K3s installation script
   ansible.builtin.command:
