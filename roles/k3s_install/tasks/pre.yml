@@ -6,3 +6,15 @@
   when: k3s_install_node_group in group_names
   tags:
     - k3s_install_node
+
+- name: Write custom K3s resolv conf
+  ansible.builtin.template:
+    src: "{{ k3s_install_template_resolv_conf }}"
+    dest: /etc/kube-resolv.conf
+    owner: root
+    group: root
+    mode: "0644"
+  tags:
+    - k3s_install_control_plane
+    - k3s_install_node
+

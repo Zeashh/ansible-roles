@@ -1,6 +1,7 @@
 ---
 # File/template paths
 k3s_install_template_99_k3s_sysctl_path: "99-k3s-sysctl.conf.j2"
+k3s_install_template_resolv_conf: "kube-resolv.conf.j2"
 
 # Inventory groups
 k3s_install_control_plane_group: "k3s_control_plane"
